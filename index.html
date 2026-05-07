@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NUBIZIO Bedding Simulation (Clean Panel)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,'Apple SD Gothic Neo',sans-serif;background:#f6f2ee;color:#251817}button{cursor:pointer;border:0;font-family:inherit}
+.topbar{height:76px;display:flex;justify-content:center;align-items:center;background:#fff8f4;border-bottom:1px solid #ead8d2}.logo{font-size:34px;letter-spacing:.38em;color:#b21d25}.layout{display:grid;grid-template-columns:1fr 430px;height:calc(100vh - 76px)}.viewer{background:var(--roomBg,#eeeeee);display:flex;justify-content:center;align-items:center;transition:background .35s ease;position:relative;}
+.noise{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.055;background-image:radial-gradient(rgba(0,0,0,.75) .45px, transparent .45px);background-size:5px 5px}
+.bed-stage{position:relative;width:620px;height:720px;--scale:0.9;--duvetW:430px;--duvetH:310px;--base:#f6c9cf;--patternBg:repeating-linear-gradient(90deg, transparent 0 14px, #b21d25 14px 18px, #fff 18px 22px, #251817 22px 25px, transparent 25px 70px);--patternSize:62px 100%;}
+.mattress{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale));width:420px;height:560px;background:#fbfaf4;border-radius:42px;box-shadow:inset 0 0 70px rgba(80,60,40,.10),inset 0 -30px 60px rgba(60,40,30,.08),0 28px 60px rgba(60,40,30,.12)}.mattress::before{content:"";position:absolute;inset:12px;border-radius:24px 24px 16px 16px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.045) 0 2px,transparent 2px 44px);opacity:.55}
+
+/* 이불, 베개 개별 색상 변수 적용 */
+.pillow{position:absolute;width:205px;height:128px;background-color:var(--p-base, var(--base));background-image:linear-gradient(145deg,rgba(255,255,255,.75),rgba(0,0,0,.075)),var(--p-pattern, var(--patternBg));background-size:100% 100%,var(--patternSize);background-repeat:no-repeat,repeat-x;border-radius:12px;overflow:hidden;box-shadow:inset 12px 14px 28px rgba(255,255,255,.75),inset -12px -14px 28px rgba(70,60,50,.16),0 18px 26px rgba(80,70,60,.16)}.pillow::before{content:"";position:absolute;inset:6px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 8px 10px 22px rgba(255,255,255,.35),inset -8px -10px 20px rgba(0,0,0,.08)}.pillow::after{content:"";position:absolute;left:8%;right:8%;bottom:8px;height:16px;border-radius:50%;background:rgba(0,0,0,.09);filter:blur(9px)}.pillow.p1{left:135px;top:245px;transform:rotate(-7deg);z-index:4}.pillow.p2{right:132px;top:145px;transform:rotate(5deg);z-index:4}
+.duvet{position:absolute;left:50%;top:420px;transform:translateX(-50%);width:var(--duvetW);height:var(--duvetH);border-radius:0 0 36px 36px;background-color:var(--d-base, var(--base));background-image:linear-gradient(180deg,rgba(255,255,255,.48) 0%,rgba(255,255,255,.18) 35%,rgba(0,0,0,.10) 100%),var(--d-pattern, var(--patternBg));background-size:100% 100%,var(--patternSize);background-repeat:no-repeat,repeat-x;overflow:hidden;box-shadow:inset 0 36px 55px rgba(255,255,255,.38),inset 0 -42px 55px rgba(55,40,30,.22),0 22px 40px rgba(80,70,60,.14);z-index:2}.duvet::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 14% 88%,rgba(0,0,0,.18),transparent 22%),radial-gradient(ellipse at 88% 78%,rgba(0,0,0,.20),transparent 24%),radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.32),transparent 44%);mix-blend-mode:multiply;opacity:.75}.duvet::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:34px;border-radius:0 0 34px 34px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.12));filter:blur(2px)}
+.fold{position:absolute;left:50%;top:388px;transform:translateX(-50%);width:calc(var(--duvetW) + 22px);height:96px;border-radius:34px 34px 14px 14px;background-color:var(--d-base, var(--base));background-image:linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.22) 45%,rgba(0,0,0,.13)),var(--d-pattern, var(--patternBg));background-size:100% 100%,var(--patternSize);background-repeat:no-repeat,repeat-x;overflow:hidden;z-index:5;box-shadow:inset 0 22px 36px rgba(255,255,255,.55),inset 0 -18px 28px rgba(70,50,35,.18),0 18px 25px rgba(70,55,45,.16)}.fold::before{content:"";position:absolute;left:0;right:0;bottom:11px;height:15px;background:rgba(255,255,255,.55);filter:blur(7px)}.fold::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 15% 60%,rgba(0,0,0,.10),transparent 24%),radial-gradient(ellipse at 88% 62%,rgba(0,0,0,.12),transparent 22%);mix-blend-mode:multiply;opacity:.65}
+.bed-stage::before,.bed-stage::after{content:"";position:absolute;top:508px;width:28px;height:185px;z-index:6;pointer-events:none;filter:blur(.3px)}.bed-stage::before{left:82px;background:radial-gradient(ellipse at right,rgba(0,0,0,.16),transparent 60%)}.bed-stage::after{right:82px;background:radial-gradient(ellipse at left,rgba(0,0,0,.16),transparent 60%)}
+
+/* 우측 패널 */
+.panel{background:#fff8f4;padding:24px;display:flex;flex-direction:column;overflow:auto}.product-title{font-weight:bold;margin-bottom:10px}.section{margin-top:20px; font-weight:bold; color:#555;}.choice{height:40px;border:1px solid #e3d0cb;background:#fff}.choice.active{background:#b21d25;color:#fff}.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px; margin-top:10px;}.price-box{margin-top:auto;padding:16px 0;border-top:1px solid #ead8d2}.price-row{display:flex;justify-content:space-between;font-weight:bold;align-items:center;}.price{color:#b21d25;font-size:22px}.bottom{display:grid;grid-template-columns:1fr 1fr;margin-top:10px; gap:10px;}.buy{background:#b21d25;color:#fff;height:60px; border-radius:4px; font-weight:bold;}.cart{background:#aaa;height:60px;color:#fff; border-radius:4px; font-weight:bold;}
+
+/* 핫스팟 & 팔레트 */
+.hotspot { position: absolute; width: 36px; height: 36px; background-color: rgba(255,255,255,0.9); border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.15); z-index: 10; transition: 0.2s; display: flex; justify-content: center; align-items: center; }
+.hotspot:hover { transform: scale(1.1); }
+.hotspot::before, .hotspot::after { content: ''; position: absolute; background-color: #b21d25; }
+.hotspot::before { width: 14px; height: 2px; }
+.hotspot::after { width: 2px; height: 14px; }
+
+#hs-pillow { top: 200px; left: 50%; transform: translateX(-50%); }
+#hs-duvet { top: 460px; left: 50%; transform: translateX(-50%); }
+
+.color-palette { position: absolute; background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 20; display: none; width: 240px; }
+.color-palette.active { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.palette-title { font-size: 13px; font-weight: bold; margin-bottom: 12px; text-align: center; color: #333; }
+.swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.swatch-btn { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); background-size: 62px 100%; background-repeat: repeat-x; transition: 0.2s; }
+.swatch-btn:hover { transform: scale(1.1); }
+.swatch-btn.active { border: 2px solid #b21d25; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="logo">NUBIZIO</div></header>
+<main class="layout">
+<section class="viewer">  
+  <div class="bed-stage" id="stage">    
+    <div class="mattress"></div>    
+    <div class="pillow p1"></div>    
+    <div class="pillow p2"></div>    
+    <div class="duvet"></div>    
+    <div class="fold"></div>    
+    <div class="noise"></div>
+    
+    <!-- 핫스팟 및 팔레트 -->
+    <button class="hotspot" id="hs-pillow" data-target="pillow"></button>
+    <button class="hotspot" id="hs-duvet" data-target="duvet"></button>
+
+    <div class="color-palette" id="palette-pillow" style="top: 240px; left: 50%; transform: translateX(-50%);">
+        <div class="palette-title">베개 패턴 변경</div>
+        <div class="swatch-grid" id="swatches-pillow"></div>
+    </div>
+    
+    <div class="color-palette" id="palette-duvet" style="top: 210px; left: 50%; transform: translateX(-50%);">
+        <div class="palette-title">이불 패턴 변경</div>
+        <div class="swatch-grid" id="swatches-duvet"></div>
+    </div>
+  </div>
+</section>
+
+<aside class="panel">
+<div class="product-title">깊게자요 시어서커 차렵이불</div>
+<div class="section">사이즈 선택
+    <div class="seg"><button class="choice active" data-size="SS">SS</button><button class="choice" data-size="Q">Q</button><button class="choice" data-size="K">K</button></div>
+</div>
+<div class="section">방 배경음 무드 선택
+    <div class="seg"><button class="choice bg-choice active" data-bg="cozy">cozy</button><button class="choice bg-choice" data-bg="nature">nature</button><button class="choice bg-choice" data-bg="kitschy">kitschy</button></div>
+</div>
+<!-- 기존 패턴 선택 영역 삭제 완료 -->
+
+<div class="price-box">
+    <div class="price-row"><span>총 결제금액</span><span class="price" id="price">₩74,800</span></div>
+</div>
+<div class="bottom"><button class="cart">장바구니</button><button class="buy">구매하기</button></div>
+</aside>
+</main>
+
+<script>
+const stage=document.getElementById('stage');const priceEl=document.getElementById('price');const viewer=document.querySelector('.viewer');const buyBtn=document.querySelector('.buy');const priceMap={SS:'₩74,800',Q:'₩84,800',K:'₩94,800'};const sizeMap={SS:{scale:'0.9',duvetW:'390px',duvetH:'255px'},Q:{scale:'1',duvetW:'430px',duvetH:'285px'},K:{scale:'1.1',duvetW:'470px',duvetH:'315px'}};const bgMap={cozy:'#fff1b8',nature:'#dcefd8',kitschy:'#ffd8e8'};
+
+// 사이즈 및 배경 변경 로직
+viewer.style.setProperty('--roomBg',bgMap.cozy);
+document.querySelectorAll('[data-size]').forEach(btn=>{btn.onclick=()=>{document.querySelectorAll('[data-size]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const size=btn.dataset.size;stage.style.setProperty('--scale',sizeMap[size].scale);stage.style.setProperty('--duvetW',sizeMap[size].duvetW);stage.style.setProperty('--duvetH',sizeMap[size].duvetH);priceEl.textContent=priceMap[size];}});
+document.querySelectorAll('[data-bg]').forEach(btn=>{btn.onclick=()=>{document.querySelectorAll('[data-bg]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');viewer.style.setProperty('--roomBg',bgMap[btn.dataset.bg]);}});
+
+buyBtn.onclick=()=>{window.location.href='https://www.nubizio.co.kr/shop/shopdetail.html?branduid=156412&search=&xcode=073&mcode=002&scode=&GfDT=aWx3UQ%3D%3D';};
+
+// 7가지 패턴 데이터를 자바스크립트 내부에 직접 보관
+const patterns = [
+    { base: '#f6c9cf', pattern: 'repeating-linear-gradient(90deg, transparent 0 14px, #b21d25 14px 18px, #fff 18px 22px, #251817 22px 25px, transparent 25px 70px)', name: '낭만이 물드는 세비아' },
+    { base: '#795333', pattern: 'repeating-linear-gradient(90deg, transparent 0 14px, #9fc1d5 14px 18px, #ffffff 18px 22px, #1f1a17 22px 25px, transparent 25px 70px)', name: '은은한 고요 속 베로나' },
+    { base: '#fbfaf4', pattern: 'repeating-linear-gradient(90deg, transparent 0 16px, #a9c6d9 16px 19px, transparent 19px 25px, #a9c6d9 25px 28px, transparent 28px 62px)', name: '청명한 하늘을 담은 더블린' },
+    { base: '#f4f0e8', pattern: 'repeating-linear-gradient(90deg, transparent 0 14px, #2f6f5f 14px 19px, #f7f3ec 19px 22px, #1d1d1d 22px 24px, transparent 24px 62px)', name: '자연의 우아함이 담긴 모나코' },
+    { base: '#ffffff', pattern: 'repeating-linear-gradient(90deg, transparent 0 18px, #a7c7db 18px 21px, #b21d25 21px 26px, #b21d25 26px 31px, #a7c7db 31px 34px, transparent 34px 70px)', name: '레트로 분위기가 가득한 하바나' },
+    { base: '#f7f3ec', pattern: 'repeating-linear-gradient(90deg, transparent 0 10px, #a94b3d 10px 13px, transparent 13px 22px, #8fb0c9 22px 27px, transparent 27px 44px, #1d1d1d 44px 46px, transparent 46px 58px, #8fb0c9 58px 63px, transparent 63px 78px, #a94b3d 78px 81px, transparent 81px 105px)', name: '따뜻함과 활기의 조화 헬싱키' },
+    { base: '#9bbbd0', pattern: 'repeating-linear-gradient(90deg, transparent 0 14px, #b21d25 14px 20px, #ffffff 20px 24px, #1d1d1d 24px 27px, transparent 27px 70px)', name: '풍부한 활력을 전하는 조화로움 멕시코시티' }
+];
+
+// 스와치(색상 칩) 생성 로직
+function createSwatches(targetType) {
+    const container = document.getElementById(`swatches-${targetType}`);
+    patterns.forEach(pat => {
+        const btn = document.createElement('button');
+        btn.className = 'swatch-btn';
+        btn.title = pat.name;
+        btn.style.backgroundColor = pat.base;
+        btn.style.backgroundImage = pat.pattern;
+        
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            // 해당 타겟(이불/베개)에만 단독 컬러 적용
+            if(targetType === 'pillow') {
+                stage.style.setProperty('--p-base', pat.base);
+                stage.style.setProperty('--p-pattern', pat.pattern);
+            } else {
+                stage.style.setProperty('--d-base', pat.base);
+                stage.style.setProperty('--d-pattern', pat.pattern);
+            }
+            document.getElementById(`palette-${targetType}`).classList.remove('active');
+        };
+        container.appendChild(btn);
+    });
+}
+
+createSwatches('pillow');
+createSwatches('duvet');
+
+// 플러스 버튼 클릭 시 팔레트 띄우기
+const hotspots = document.querySelectorAll('.hotspot');
+const palettes = document.querySelectorAll('.color-palette');
+
+hotspots.forEach(hotspot => {
+    hotspot.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const target = this.getAttribute('data-target');
+        const targetPalette = document.getElementById(`palette-${target}`);
+        
+        palettes.forEach(p => p.classList.remove('active')); // 열려있는 창 닫기
+        targetPalette.classList.add('active'); // 클릭한 창만 열기
+    });
+});
+
+palettes.forEach(palette => { palette.addEventListener('click', e => e.stopPropagation()); });
+document.addEventListener('click', () => { palettes.forEach(p => p.classList.remove('active')); });
+</script>
+</body>
+</html>
